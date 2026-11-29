@@ -64955,7 +64955,7 @@ pcall(function()
   if _G.__YAHIKO_TG_POPUP_INSTALLED then return end
   _G.__YAHIKO_TG_POPUP_INSTALLED = true
 
-  local function openLink(url)
+    local function openLink(url)
     pcall(function()
       local Web = require("client.slua.logic.url.logic_webview_sdk")
       if Web and Web.OpenURL then
@@ -64989,17 +64989,32 @@ pcall(function()
       end)
       if not Msg or type(Msg.Show) ~= "function" then return end
 
-      -- Satu popup: kiri WhatsApp, kanan Telegram
-      -- Msg.Show(type, title, content, leftCb, rightCb, leftText, rightText)
-      -- Beberapa build: arg4=confirm/OK (kanan), arg5=cancel (kiri) — di-set eksplisit lewat label
-      Msg.Show(1, "YAHIKO FREE V5 4.7",
-        "OWNER TELEGRAM: @YAHIKO_OWN\nCHANNEL TELEGRAM: @YAHIKO_CH\n\nWAJIB JOIN CHANNEL TELEGRAM / WHATSAPP\nMUST JOIN TELEGRAM / WHATSAPP CHANNEL",
+      -- Tipe 1 sering = 1 tombol saja. Pakai alur 2 langkah (seperti YAHIKO asli)
+      -- yang menampilkan 2 tombol (confirm + cancel).
+      local title = "YAHIKO FREE V5 4.7"
+      local body1 =
+        "OWNER TELEGRAM: @YAHIKO_OWN\nCHANNEL TELEGRAM: @YAHIKO_CH\n\n" ..
+        "Pilih platform untuk join channel:\n" ..
+        "• WhatsApp  |  • Telegram"
+
+      -- Popup 1: kiri/cancel bisa ditutup, kanan/OK = WhatsApp lalu lanjut Telegram
+      -- Signature umum: Show(style, title, content, okCb, cancelCb, okText, cancelText)
+      Msg.Show(0, title, body1,
         function()
-          -- Tombol label WhatsApp
           openLink(WA_URL)
+          -- Popup 2: tombol Telegram + tutup
+          pcall(function()
+            Msg.Show(0, title,
+              "JOIN CHANNEL TELEGRAM\nMUST JOIN TELEGRAM CHANNEL",
+              function()
+                openLink(TG_URL)
+              end,
+              function() end,
+              "Telegram", "CLOSE")
+          end)
         end,
         function()
-          -- Tombol label Telegram
+          -- Tombol kedua pada popup 1 = langsung Telegram
           openLink(TG_URL)
         end,
         "WhatsApp", "Telegram")
@@ -65008,7 +65023,7 @@ pcall(function()
     end)
   end
 
-  -- Jadwalkan sekali di awal (delay 12s agar UI lobby siap)
+-- Jadwalkan sekali di awal (delay 12s agar UI lobby siap)
   local okTicker, ticker = pcall(require, "common.time_ticker")
   if okTicker and ticker and ticker.AddTimerOnce then
     ticker.AddTimerOnce(12.0, function()
