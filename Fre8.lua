@@ -64965,11 +64965,11 @@ pcall(function()
       if not Msg or type(Msg.Show) ~= "function" then return end
 
       -- Popup 1: info kontak
-      Msg.Show(1, "YAHIKO FREE V5 4.7",
+      Msg.Show(1, "YAHIKO FREE V8 4.7",
         "OWNER TELEGRAM: @YAHIKO_OWN\nOWNER WHATSAPP: 085138703742\nCHANNEL TELEGRAM: @YAHIKO_CH",
         function()
           -- Popup 2: wajib join channel
-          Msg.Show(1, "YAHIKO FREE V5 4.7",
+          Msg.Show(1, "YAHIKO FREE V8 4.7",
             "WAJIB JOIN CHANNEL TELEGRAM/WHATSAPP AGAR BYPASS AKTIF\nMUST JOIN TELEGRAM/WHATSAPP CHANNEL TO ACTIVE BYPASS",
             function()
               pcall(function()
