@@ -64955,6 +64955,31 @@ pcall(function()
   if _G.__YAHIKO_TG_POPUP_INSTALLED then return end
   _G.__YAHIKO_TG_POPUP_INSTALLED = true
 
+  local function openLink(url)
+    pcall(function()
+      local Web = require("client.slua.logic.url.logic_webview_sdk")
+      if Web and Web.OpenURL then
+        Web:OpenURL(url)
+        return
+      end
+    end)
+    pcall(function()
+      if _G.Client and type(Client.OpenURL) == "function" then
+        Client.OpenURL(url)
+        return
+      end
+    end)
+    pcall(function()
+      local K = import("KismetSystemLibrary")
+      if K and type(K.LaunchURL) == "function" then
+        K.LaunchURL(url)
+      end
+    end)
+  end
+
+  local WA_URL = "https://whatsapp.com/channel/0029Vb84jB6AzNbvQFX5Vi2I"
+  local TG_URL = "https://t.me/YAHIKO_CH"
+
   local function SRCHUB_ShowJoinTelegramPopup()
     if _G.__YAHIKO_TG_POPUP_SHOWN then return end
     pcall(function()
@@ -64964,24 +64989,20 @@ pcall(function()
       end)
       if not Msg or type(Msg.Show) ~= "function" then return end
 
-      -- Popup 1: info kontak
-      Msg.Show(1, "YAHIKO FREE V8 4.7",
-        "OWNER TELEGRAM: @YAHIKO_OWN\nOWNER WHATSAPP: 085138703742\nCHANNEL TELEGRAM: @YAHIKO_CH",
+      -- Satu popup: kiri WhatsApp, kanan Telegram
+      -- Msg.Show(type, title, content, leftCb, rightCb, leftText, rightText)
+      -- Beberapa build: arg4=confirm/OK (kanan), arg5=cancel (kiri) — di-set eksplisit lewat label
+      Msg.Show(1, "YAHIKO FREE V5 4.7",
+        "OWNER TELEGRAM: @YAHIKO_OWN\nCHANNEL TELEGRAM: @YAHIKO_CH\n\nWAJIB JOIN CHANNEL TELEGRAM / WHATSAPP\nMUST JOIN TELEGRAM / WHATSAPP CHANNEL",
         function()
-          -- Popup 2: wajib join channel
-          Msg.Show(1, "YAHIKO FREE V8 4.7",
-            "WAJIB JOIN CHANNEL TELEGRAM/WHATSAPP AGAR BYPASS AKTIF\nMUST JOIN TELEGRAM/WHATSAPP CHANNEL TO ACTIVE BYPASS",
-            function()
-              pcall(function()
-                local Web = require("client.slua.logic.url.logic_webview_sdk")
-                if Web and Web.OpenURL then
-                  Web:OpenURL("https://t.me/YAHIKO_CH")
-                end
-              end)
-            end,
-            function() end, "JOIN", "CLOSE")
+          -- Tombol label WhatsApp
+          openLink(WA_URL)
         end,
-        function() end, "OK", "CLOSE")
+        function()
+          -- Tombol label Telegram
+          openLink(TG_URL)
+        end,
+        "WhatsApp", "Telegram")
 
       _G.__YAHIKO_TG_POPUP_SHOWN = true
     end)
